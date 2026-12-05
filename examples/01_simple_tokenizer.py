@@ -2,14 +2,14 @@ from pathlib import Path
 from re import split
 from urllib.request import urlretrieve
 
-from .tokenizer import SimpleTokenizerV1, UNKNOWN_TOKEN, END_OF_TEXT_TOKEN
+from tinygpt.tokenizer import SimpleTokenizerV1, UNKNOWN_TOKEN, END_OF_TEXT_TOKEN
 
 
 def main() -> None:
     url = ("https://raw.githubusercontent.com/rasbt/"
            "LLMs-from-scratch/main/ch02/01_main-chapter-code/"
            "the-verdict.txt")
-    file_path = Path("data/the-verdict.txt")
+    file_path = Path(__file__).parent.parent / "data" / "the-verdict.txt"
     file_path.parent.mkdir(exist_ok=True)
     urlretrieve(url, file_path)
 
@@ -23,7 +23,7 @@ def main() -> None:
     sorted_tokens.extend([END_OF_TEXT_TOKEN, UNKNOWN_TOKEN])
     vocab = {token:index for index, token in enumerate(sorted_tokens)}
 
-    text = """"It's the last he painted, you know," 
+    text = """"It's the last he painted, you know,"
        Mrs. Gisburn said with pardonable pride."""
     tokenizer = SimpleTokenizerV1(vocab)
     ids = tokenizer.encode(text)
