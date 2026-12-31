@@ -32,7 +32,7 @@ def main():
     print("Attention weights:", attn_weights)
 
     all_context_vecs = attn_weights @ inputs
-    print("All context vecs", all_context_vecs)
+    print("All context vecs:", all_context_vecs)
 
 if __name__ == "__main__":
     main()
