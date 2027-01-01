@@ -15,7 +15,7 @@ def main():
 
     d_in = inputs.shape[1]
     d_out = 2
-    torch.manual_seed(123)
+    torch.manual_seed(789)
 
     self_attn = SelfAttention(d_in, d_out)
     context_vec = self_attn(inputs)
