@@ -1,5 +1,5 @@
 import torch.nn as nn
-from torch import softmax, tril, ones
+from torch import softmax, ones, triu, inf
 
 class SelfAttention(nn.Module):
     def __init__(self, d_in, d_out, qkv_bias=False):
@@ -14,20 +14,13 @@ class SelfAttention(nn.Module):
 
         attn_scores = queries @ keys.T
 
-        # Softmax turns each row of scaled scores into nonnegative weights that sum to 1.
-        attn_weights = softmax(attn_scores / queries.shape[-1] ** 0.5, dim=-1)
-
         context_length = attn_scores.shape[0]
-        causal_mask = tril(ones(context_length, context_length))
+        causal_mask = triu(ones(context_length, context_length), diagonal=1)
+        masked_attn_scores = attn_scores.masked_fill(causal_mask.bool(), -inf)
 
-        # Masking and renormalizing gives the same weights as softmax over only current and past tokens.
-        masked_attn_weights = attn_weights * causal_mask
-
-        row_sums = masked_attn_weights.sum(dim=-1, keepdim=True)
-        masked_attn_weights_norm = masked_attn_weights / row_sums
-
-        print(masked_attn_weights_norm)
+        # Softmax turns each row of scaled scores into nonnegative weights that sum to 1.
+        attn_weights = softmax(masked_attn_scores / queries.shape[-1] ** 0.5, dim=-1)
 
         values =self.W_value(x)
-        context_vec = masked_attn_weights_norm @ values
+        context_vec = attn_weights @ values
         return context_vec
