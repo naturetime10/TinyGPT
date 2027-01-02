@@ -1,5 +1,5 @@
 import torch.nn as nn
-from torch import softmax, ones, triu, inf
+from torch import softmax, ones, triu, inf, cat
 
 class SelfAttention(nn.Module):
     def __init__(self, d_in, d_out, qkv_bias=False):
@@ -22,11 +22,11 @@ class SelfAttention(nn.Module):
         return context_vec
 
 class CausalAttention(nn.Module):
-    def __init__(self, d_in, d_out, context_length, dropout, qkb_bias=False):
+    def __init__(self, d_in, d_out, context_length, dropout, qkv_bias=False):
         super().__init__()
-        self.W_query = nn.Linear(d_in, d_out, bias=qkb_bias)
-        self.W_key = nn.Linear(d_in, d_out, bias=qkb_bias)
-        self.W_value = nn.Linear(d_in, d_out, bias=qkb_bias)
+        self.W_query = nn.Linear(d_in, d_out, bias=qkv_bias)
+        self.W_key = nn.Linear(d_in, d_out, bias=qkv_bias)
+        self.W_value = nn.Linear(d_in, d_out, bias=qkv_bias)
         self.dropout = nn.Dropout(dropout)
         self.register_buffer('causal_mask', triu(ones(context_length, context_length), diagonal=1))
 
@@ -48,3 +48,17 @@ class CausalAttention(nn.Module):
         context_vec = attn_weights @ values
         return context_vec
 
+class MultiHeadAttentionWrapper(nn.Module):
+    def __init__(self, num_heads, d_in, d_out, context_length, dropout, qkv_bias=False):
+        super().__init__()
+        self.heads = nn.ModuleList(
+            [
+                CausalAttention(d_in, d_out, context_length, dropout, qkv_bias)
+                for _ in range(num_heads)
+            ]
+        )
+
+    def forward(self, x):
+        return cat(
+            [head(x) for head in self.heads], dim=-1
+        )
