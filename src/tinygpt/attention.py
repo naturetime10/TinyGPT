@@ -14,12 +14,8 @@ class SelfAttention(nn.Module):
 
         attn_scores = queries @ keys.T
 
-        context_length = attn_scores.shape[0]
-        causal_mask = triu(ones(context_length, context_length), diagonal=1)
-        masked_attn_scores = attn_scores.masked_fill(causal_mask.bool(), -inf)
-
         # Softmax turns each row of scaled scores into nonnegative weights that sum to 1.
-        attn_weights = softmax(masked_attn_scores / queries.shape[-1] ** 0.5, dim=-1)
+        attn_weights = softmax(attn_scores / queries.shape[-1] ** 0.5, dim=-1)
 
         values =self.W_value(x)
         context_vec = attn_weights @ values
